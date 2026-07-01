@@ -77,18 +77,13 @@ class BinanceFuturesClient:
             response.text,
         )
 
-        if not response.text.strip():
-            data: dict[str, Any] = {}
-        else:
-            try:
-                data = response.json()
-            except ValueError as exc:
-                self.logger.error("Invalid JSON response | %s", response.text)
-                raise BinanceAPIError("Invalid response from Binance API.") from exc
+        try:
+            data = response.json()
+        except ValueError as exc:
+            self.logger.error("Invalid JSON response | %s", response.text)
+            raise BinanceAPIError("Invalid response from Binance API.") from exc
 
-        if response.status_code >= 400 or (
-            isinstance(data, dict) and "code" in data and "msg" in data
-        ):
+        if response.status_code >= 400 or "code" in data and "msg" in data:
             code = data.get("code")
             msg = data.get("msg", "Unknown API error")
             self.logger.error("API error | code=%s | msg=%s", code, msg)
